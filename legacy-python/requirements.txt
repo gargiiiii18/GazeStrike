@@ -1,0 +1,7 @@
+opencv-python
+dlib
+numpy
+joblib
+scikit-learn
+pygame
+pyautogui
