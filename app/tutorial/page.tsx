@@ -9,7 +9,7 @@ export default function TutorialPage() {
       <div className="stack" style={{ gap: 14 }}>
         <div className="panel-flat">
           <div style={{ fontFamily: "var(--font-display)", fontSize: 18, marginBottom: 6 }}>1. Calibrate</div>
-          <p className="muted">Point your head at 9 dots on screen. PilotSight learns how your head maps to this screen. It stays on your device.</p>
+          <p className="muted">Put your head inside the outline in the camera preview and hold still for 1.5 seconds. PilotSight saves your center pose. It stays on your device.</p>
         </div>
         <div className="panel-flat">
           <div style={{ fontFamily: "var(--font-display)", fontSize: 18, marginBottom: 6 }}>2. Aim</div>
@@ -17,15 +17,15 @@ export default function TutorialPage() {
         </div>
         <div className="panel-flat">
           <div style={{ fontFamily: "var(--font-display)", fontSize: 18, marginBottom: 6 }}>3. Lock</div>
-          <p className="muted">Hold your head on a target. The yellow brackets and cyan ring show lock progress. Keep steady until the ring closes.</p>
+          <p className="muted">Move your head onto a target. The yellow brackets and cyan ring show lock progress. Keep steady until the ring closes.</p>
         </div>
         <div className="panel-flat">
           <div style={{ fontFamily: "var(--font-display)", fontSize: 18, marginBottom: 6 }}>4. Fire</div>
-          <p className="muted">Press Space or click once locked. Firing early counts as a miss. Auto-fire can fire for you.</p>
+          <p className="muted">With head tracking, the shot fires on lock. With mouse aim, press Space or click once locked. Firing before the lock counts as a miss.</p>
         </div>
         <div className="panel-flat">
           <div style={{ fontFamily: "var(--font-display)", fontSize: 18, marginBottom: 6 }}>Controls</div>
-          <p className="muted">Space / click: fire. P or Esc: pause. Mouse works in every mode.</p>
+          <p className="muted">Head tracking: hold on target, the shot fires on lock. Mouse aim: Space or click fires. P or Esc: pause.</p>
         </div>
       </div>
     </main>

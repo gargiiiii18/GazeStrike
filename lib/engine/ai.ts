@@ -9,7 +9,7 @@ function pickSign() {
   return Math.random() < 0.5 ? -1 : 1;
 }
 
-/** Pixel radius in which the gaze acquires this target. Head aim gets a wider grab area. */
+/** Pixel radius in which the aim point acquires this target. Head aim gets a wider grab area. */
 export function acquisitionRadius(e: Enemy, headAim = false): number {
   const base = Math.max(30, e.screen.radius * 2.0 + 18);
   return headAim ? base * 1.35 : base;

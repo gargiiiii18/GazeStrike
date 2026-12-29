@@ -16,7 +16,7 @@ const STEPS = [
   {
     n: "01",
     title: "Calibrate",
-    text: "Point your head at 9 dots for about 25 seconds. A degree-2 polynomial model learns how your head maps to this screen. It stays on your device.",
+    text: "Put your head inside the outline for 1.5 seconds. PilotSight saves your center pose. It stays on your device.",
   },
   {
     n: "02",
@@ -26,7 +26,7 @@ const STEPS = [
   {
     n: "03",
     title: "Lock & Fire",
-    text: "Hold your head on a target until the ring fills cyan, then press Space or click. Firing early counts as a miss.",
+    text: "Hold your head on a target until the ring fills cyan. Head tracking fires on lock. Mouse aim fires with Space or click.",
   },
 ];
 
@@ -66,7 +66,7 @@ export default function LandingPage() {
               See How It Works
             </a>
           </div>
-          <div className="hero-note">Mouse aim works without a camera. Head tracking needs a webcam and a 30 second calibration.</div>
+          <div className="hero-note">Mouse aim works without a camera. Head tracking needs a webcam and a 2 second head alignment.</div>
         </div>
       </section>
 
@@ -80,8 +80,8 @@ export default function LandingPage() {
           <span>Enemy types + boss</span>
         </div>
         <div>
-          <strong>9-POINT</strong>
-          <span>Head calibration</span>
+          <strong>1-STEP</strong>
+          <span>Head alignment</span>
         </div>
         <div>
           <strong>0</strong>
@@ -136,18 +136,18 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="section" id="eyes">
+      <section className="section" id="head-aim">
         <div className="split">
           <div className="panel">
             <div className="eyebrow">Your head is the joystick</div>
             <h2 style={{ marginBottom: 14 }}>Aim with your head. Confirm with a key.</h2>
             <p>
-              Pointing at an enemy does not destroy it. Your head aim fills a lock ring around the target. When the ring snaps shut, the
-              reticle turns cyan and the lock tone plays. Then you press Space or click to fire.
+              Pointing at an enemy does not destroy it. Your head aim fills a lock ring around the target. When the ring snaps shut,
+              the reticle turns cyan and the lock tone plays. With head tracking the shot fires on lock.
             </p>
             <p>
-              Each enemy type resists for a different time: Scouts lock in 0.6 s, Fighters in 1.0 s, Heavy Bombers in 1.6 s.
-              Interceptors break away when a lock starts. Jammers add noise to the HUD until you destroy them.
+              Each enemy type resists for a different time. Scouts lock fastest and Heavy Bombers slowest. Head tracking makes every
+              lock faster. Interceptors break away when a lock starts. Jammers add noise to the HUD until you destroy them.
             </p>
             <p>
               No webcam? Choose mouse aim. It feeds the same lock system, so every mode and mission stays playable.

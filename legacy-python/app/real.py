@@ -2,10 +2,10 @@
 PilotSight - Head Tracking and Simulated Shooting
 ----------------------------------------------
 - Splash/Loading screen before webcam starts
-- Auto-fire when gaze hits targets (with cooldown + rapid-fire)
+- Auto-fire when head aim hits targets (with cooldown + rapid-fire)
 - Gradient background, animated crosshair, target textures
 - Audio + particle hit feedback
-- Logs gaze data and hits
+- Logs head aim data and hits
 """
 
 import cv2
@@ -83,7 +83,7 @@ if not os.path.exists(DLIB_PREDICTOR_PATH):
 
 head_model = joblib.load(MODEL_PATH)
 if not isinstance(head_model, dict) or head_model.get("kind") != "head" or head_model.get("version") != MODEL_VERSION:
-    raise SystemExit("⚠️ Saved model is from the old eye tracker. Run calibration.py again to make a head model.")
+    raise SystemExit("⚠️ Saved model is old. Run calibration.py again to make a head model.")
 detector = dlib.get_frontal_face_detector()
 predictor = dlib.shape_predictor(DLIB_PREDICTOR_PATH)
 SCREEN_W, SCREEN_H = pyautogui.size()
@@ -207,7 +207,7 @@ def run_simulator():
         if time.time()-last_spawn>TARGET_SPAWN_INTERVAL and len(targets)<MAX_TARGETS:
             targets.append(spawn_target()); last_spawn=time.time()
 
-        # Webcam & gaze
+        # Webcam & head aim
         ret, frame = cap.read()
         gaze_point=None
         if ret:

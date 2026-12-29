@@ -2,15 +2,15 @@
 
 ## 1. What PilotSight becomes
 
-PilotSight becomes a **browser game about aerial combat that your eyes control**.
+PilotSight becomes a **browser game about aerial combat that your head controls**.
 
-- You sit at your computer. The webcam looks at your eyes.
-- A targeting reticle on the screen follows your gaze.
-- You look at an enemy aircraft until the reticle locks on.
-- You press a key or click to fire.
+- You sit at your computer. The webcam looks at your head.
+- A targeting reticle on the screen follows your head movement.
+- You move your head onto an enemy aircraft until the reticle locks on.
+- With head tracking the shot fires on lock. Mouse aim is the fallback.
 - You play missions in a futuristic fighter cockpit.
 
-The current project is a Python program with Pygame, OpenCV and dlib. It already does pupil detection, 9-point calibration, polynomial regression and a simple shooting test. **We keep that computer-vision work.** We move the game and the eye tracking into the browser and rebuild them with modern tools.
+The project started as a Python program with Pygame, OpenCV and dlib. It now uses a head-aim model: one head-outline alignment saves a center pose, and any head movement (turn, nod, tilt, shift, lean) moves the aim. The browser version uses MediaPipe Face Landmarker and the same head-aim model.
 
 ### 1.1 Decisions taken for this plan
 
@@ -19,17 +19,17 @@ The current project is a Python program with Pygame, OpenCV and dlib. It already
 | Visual style | **Hybrid 3D** — a real-time 3D chase-cockpit view rendered with Three.js: 3D aircraft, cockpit, terrain, lighting and effects, with a glowing vector HUD on top. |
 | Game architecture | **Three.js + Phaser 3 together.** Three.js renders the 3D world. Phaser 3 runs the game systems (missions, enemy logic, weapons, scoring, HUD). A shared state layer connects them. The gaze module, FastAPI and Supabase sit under both (see Section 2.7 and Section 10). |
 | First platform | **Desktop website first.** Mobile browsers are supported with touch and gyroscope controls. A native Android app comes later. |
-| Controls | **Eye tracking as the main aim method, plus manual firing.** Keyboard, mouse, touch and gyro are fallbacks. Auto-fire is an optional accessibility setting. |
-| Webcam processing | **All in the browser.** Video frames do not leave the device. Only small numbers (gaze points, scores, events) go to the server. |
+| Controls | **Head tracking as the main aim method. Head tracking fires on lock.** Mouse aim with Space or click is the fallback. |
+| Webcam processing | **All in the browser.** Video frames do not leave the device. Only small numbers (aim points, scores, events) go to the server. |
 | Login | Optional for play. Needed for leaderboards, saved progress and cloud profile. |
 
 ### 1.2 Product pillars
 
-1. **Gaze is the game.** Aiming is not a gimmick. Locking on with your eyes is the core skill.
-2. **Always start fast.** Landing page → Play Now → quick calibration → flying in under 2 minutes.
-3. **Reward steady eyes.** Smooth tracking gives locks. Noisy, jumpy gaze gives lost locks. Good calibration quality directly improves play.
+1. **Head aim is the game.** Aiming is not a gimmick. Locking on with your head is the core skill.
+2. **Always start fast.** Landing page → Play Now → one-step head alignment → flying in under 2 minutes.
+3. **Reward a steady head.** Smooth tracking gives locks. Noisy, jumpy head moves give lost locks.
 4. **Look like a cockpit, not a webpage.** Every gameplay screen is a dark, glowing, data-rich fighter cockpit.
-5. **Personal telemetry.** Each player sees their own accuracy, lock success, reaction time and gaze stability over time.
+5. **Personal telemetry.** Each player sees their own accuracy, lock success, reaction time and aim stability over time.
 
 ---
 
@@ -106,8 +106,8 @@ PILOTSIGHT GAME ENGINE
   └─ GAME SYSTEMS — Phaser 3
        Missions, enemy logic, weapons, scoring, HUD
         ↓
-GAZE TRACKING MODULE
-  MediaPipe + polynomial regression + One Euro filter
+HEAD TRACKING MODULE
+  MediaPipe head landmarks + center-pose head model + One Euro filter
         ↓
 FASTAPI + SUPABASE
   Accounts, telemetry, progression and leaderboards
@@ -149,11 +149,11 @@ Single Next.js app with a shared shell. The game runs full-screen in the browser
 | `/dashboard` | Dashboard | Profile, rank, XP progress, statistics, recent missions, achievements |
 | `/hangar` | Hangar | Choose aircraft, view stats, buy/equip skins, reticles, cockpit themes |
 | `/missions` | Missions | Campaign map and the 5 game modes with unlock states and best scores |
-| `/calibration` | Calibration | Camera permission, face check guide, 9-point calibration, quality report, test |
+| `/calibration` | Calibration | Camera permission, head outline guide, 1.5 s hold, aim test |
 | `/play` | Game | Full-screen gameplay. Loads chosen mode, aircraft and settings |
-| `/results` | Results | Mission score, accuracy, reaction time, lock success, gaze stability, XP gained, retry/next |
+| `/results` | Results | Mission score, accuracy, reaction time, lock success, aim stability, XP gained, retry/next |
 | `/leaderboard` | Leaderboard | Global and friends ranking per mode; filter by score, accuracy, reaction time |
-| `/settings` | Settings | Controls, sensitivity, smoothing, blink action, audio, graphics quality, camera |
+| `/settings` | Settings | Aim source, smoothing, quality, auto-fire, sound, HUD scale, camera options |
 | `/tutorial` | Tutorial | Short interactive first-time guide (overlay on first play, plus this page) |
 
 ### 3.1 Landing page design
@@ -163,7 +163,7 @@ Sections in order:
 1. **Hero.** Full-viewport 3D sky scene (cloud sea, horizon, a fighter flyby and a gaze reticle that follows the mouse as a preview), rendered with Three.js and a 2D fallback. Big title, one-line tagline, primary button **PLAY NOW** and secondary **See How It Works**.
 2. **How it works.** Three cards: Calibrate → Track → Lock & Fire. Small animated icons.
 3. **Game modes.** Five cards, one per mode, each with a still image or short loop and one-line description.
-4. **Your eyes are the joystick.** Short explanation of gaze calibration and privacy: "Video stays on your device."
+4. **Your head is the joystick.** Short explanation of head alignment and privacy: "Video stays on your device."
 5. **Progression teaser.** Ranks, aircraft, achievements strip.
 6. **Leaderboard teaser.** Top 5 pilots live from the API.
 7. **Footer.** Links, privacy note, credits.
@@ -177,8 +177,8 @@ Landing → Play Now
   → guest? (Continue as guest / Login)
   → browser asks for camera permission
   → camera check page (face in frame, light check, confidence meter)
-  → 9-point calibration (about 25 seconds)
-  → calibration quality report (Good / Fair / Poor + retry)
+  → head-outline alignment (hold still for 1.5 seconds)
+  → center pose saved
   → quick aim test (follow 3 moving dots)
   → Tutorial overlay (first time only)
   → Game
@@ -207,34 +207,34 @@ A returning player with saved calibration skips straight to the game. A saved ca
 
 ### 4.2 Core gaze-to-engagement system
 
-This is the key mechanic. Looking at an enemy does **not** destroy it.
+This is the key mechanic. Pointing at an enemy does **not** destroy it.
 
 States of the reticle:
 
 | State | Colour | Meaning |
 | --- | --- | --- |
-| TRACKING | Green | Gaze is stable. No target in the acquisition zone. |
+| TRACKING | White | Head aim is stable. No target in the acquisition zone. |
 | ACQUIRING TARGET | Yellow | Reticle is inside a target's acquisition radius. Lock ring grows. |
 | TARGET LOCKED | Cyan | Lock ring is full. Target glows. You can fire. |
-| TRACKING LOST | Red | Face lost, blink or unreliable frames. Lock decays. |
+| TRACKING LOST | Red | Face lost, head out of range or unreliable frames. Lock decays. |
 
 Flow:
 
-1. **Eye tracking** gives a raw gaze point each frame (about 30 times per second).
+1. **Head tracking** gives a raw aim point each frame (about 30 times per second).
 2. **Stabilisation.** Apply smoothing (configurable, default medium), reject low-confidence frames, clamp out-of-range jumps.
 3. **Target acquisition.** If the reticle is within a target's acquisition radius, that target becomes the active candidate.
-4. **Lock progress.** A circular lock indicator fills while the reticle stays on the target. Each enemy type has its own lock time (for example Scout 0.6 s, Fighter 1.0 s, Heavy 1.6 s, Boss weak point 1.2 s). The progress pauses or slowly decays if gaze leaves, with a short grace period (about 250 ms) for small fluctuations.
-5. **Target locked.** The reticle turns cyan, the target gets a glowing outline, and a lock tone plays. Cyber/vision impaired users can also enable a spoken or vibration-free visual signal.
-6. **Fire.** The player presses Space / left mouse / fire button, or uses the optional blink gesture, or uses auto-fire if enabled. Only a locked target can be hit by the primary weapon. Firing without a lock is a miss and counts in accuracy.
-7. **Hit confirmation.** Tracer flies to the target, impact animation plays, target health drops, score adds up, HUD flashes, telemetry records the event.
+4. **Lock progress.** A circular lock indicator fills while the reticle stays on the target. Each enemy type has its own lock time (for example Scout 0.6 s, Fighter 1.0 s, Heavy 1.6 s, Boss weak point 1.2 s). Head tracking makes the lock faster. The progress pauses or slowly decays if the aim leaves, with a short grace period for small fluctuations.
+5. **Target locked.** The reticle turns cyan, the target gets a glowing outline, and a lock tone plays. With head tracking the shot fires on lock.
+6. **Fire.** With head tracking the shot fires on lock. With mouse aim, the player presses Space / left mouse / fire button, or uses auto-fire if enabled. Only a locked target can be hit by the primary weapon. Firing without a lock is a miss and counts in accuracy.
+7. **Hit confirmation.** Tracer flies to the target, impact animation plays, target health drops, score adds up, HUD flashes, telemetry records the event. A popup shows the destroyed ship type.
 
 Additional rules:
 
 - The visible **lock ring** is drawn around the target, not only around the reticle, so the player sees which enemy is being acquired.
-- **Lock retention:** a short time window keeps the lock if gaze briefly slips. Length is configurable (default 300 ms).
+- **Lock retention:** a short time window keeps the lock if the aim briefly slips. Length is configurable (default 300 ms).
 - **Weapon heat / cooldown:** each shot adds heat. If heat is full, the player waits for it to cool. This stops rapid-fire spam.
-- **Multiple targets:** the lock goes to the target nearest to the gaze point inside the acquisition radius. Switching target resets progress on the new target.
-- **No single noisy point can hit.** Hits require a completed lock, a manual fire action, and a target inside the reticle tolerance at the moment of firing.
+- **Multiple targets:** the lock goes to the target nearest to the aim point inside the acquisition radius. Switching target resets progress on the new target.
+- **No single noisy point can hit.** Hits require a completed lock and a target inside the reticle tolerance at the moment of firing.
 
 ### 4.3 Enemy types
 
@@ -244,18 +244,18 @@ Additional rules:
 | Fighter | Medium, angular | Medium | Banking curves, weaves across view | 2 | 1.0 s | Core enemy |
 | Heavy Bomber | Large, slow, twin engines | Slow | Slow straight runs, turrets | 4 | 1.6 s | Tough target, high score |
 | Interceptor ("Dodger") | Sleek, fast | Very fast | Breaks away when lock starts; must be re-tracked | 2 | 0.9 s | Tests tracking stability |
-| Electronic Jammer | Medium with pulse ring | Medium | Circles near edges | 3 | 1.4 s | Adds gaze jitter / HUD static while alive |
+| Electronic Jammer | Medium with pulse ring | Medium | Circles near edges | 3 | 1.4 s | Adds aim jitter / HUD static while alive |
 | Boss | Large multi-zone craft | Varies by phase | Phases with patterns | Many | 1.2 s per weak point | End of campaign mission or boss mode |
 
 Each enemy has: spawn path, attack behaviour (fires at player, or moves toward player for damage), score value, XP value and hit effects.
 
 ### 4.4 Player aircraft
 
-Base stats: hull (health), handling (how fast the camera turns toward gaze), weapon damage, heat capacity, shield regen. Aircraft are unlocked through progression and change how the game feels. See Section 7.
+Base stats: hull (health), handling (how fast the camera turns toward the aim point), weapon damage, heat capacity, shield regen. Aircraft are unlocked through progression and change how the game feels. See Section 7.
 
 ### 4.5 Environment
 
-Five themed backdrops reused across modes: Dawn, Night, Storm, Desert Canyon, Orbital Dusk. Each changes sky colours, cloud density, wind particles and optional hazards (storm lightning flashes, low visibility fog). Hazards change visibility, which makes gaze tracking harder — a fair, thematic difficulty.
+Five themed backdrops reused across modes: Dawn, Night, Storm, Desert Canyon, Orbital Dusk. Each changes sky colours, cloud density, wind particles and optional hazards (storm lightning flashes, low visibility fog). Hazards change visibility, which makes head tracking harder — a fair, thematic difficulty.
 
 ### 4.6 Game modes
 
@@ -263,9 +263,9 @@ Five themed backdrops reused across modes: Dawn, Night, Storm, Desert Canyon, Or
 
 **Mode 2 — Survival.** Endless waves. Every wave adds more enemies and faster enemies. Player has limited hull and slow repair between waves. Special enemies (Jammers, Interceptors) appear from wave 3. Run ends when hull reaches zero. Global leaderboard by wave reached and score.
 
-**Mode 3 — Boss Battle.** One large boss with several weak points at different positions on the craft. The boss has phases (for example: shield phase, exposed core phase, rage phase). Weak points open for a short time and must be locked with steady gaze. Boss health bar with weak-point markers. Ends on boss death or player destruction. Time bonus for fast kills.
+**Mode 3 — Boss Battle.** One large boss with several weak points at different positions on the craft. The boss has phases (for example: shield phase, exposed core phase, rage phase). Weak points open for a short time and must be locked with a steady head. Boss health bar with weak-point markers. Ends on boss death or player destruction. Time bonus for fast kills.
 
-**Mode 4 — Gaze Training.** A calm, guided drill. Targets appear at screen positions (center, corners, edges, random). The player must look at each one and hold until locked. Measures reaction time, off-target error in pixels, gaze stability and missed targets. Produces a detailed report with charts and tips. No enemies, no damage. Also the recommended warm-up before ranked play. This mode also gives calibration quality scores.
+**Mode 4 — Head Training.** A calm, guided drill. Targets appear at screen positions (center, corners, edges, random). The player must aim the head at each one and hold until locked. Measures reaction time, off-target error in pixels, aim stability and missed targets. Produces a detailed report with charts and tips. No enemies, no damage. Also the recommended warm-up before ranked play.
 
 **Mode 5 — Campaign.** A chain of missions with briefings, objectives and story text. Example campaign ("Operation First Light", 6 missions):
 1. **Warm-up Flight** — destroy 5 scouts before the timer ends.
@@ -299,7 +299,7 @@ The HUD sits over the scene. It must be readable at a glance and never block the
 - A thin ring around the target that fills clockwise as lock progresses.
 - Percentage or tick marks at 25 / 50 / 75%.
 - When full: ring snaps closed, target outline turns cyan and pulses once, lock tone plays.
-- On gaze slip: ring shakes and turns yellow again until lock retention expires, then red flicker on the reticle edge.
+- On aim slip: ring shakes and turns yellow again until lock retention expires, then red flicker on the reticle edge.
 - Optionally show small text under the ring: enemy type and lock time remaining.
 
 ### 5.3 Pause menu
@@ -310,7 +310,7 @@ Overlay with: Resume, Restart, Settings (quick controls), Recalibrate (goes to c
 
 - Victory or failure banner with animated cockpit lines.
 - Big score number with count-up animation.
-- Stat cards: Accuracy, Hits, Misses, Lock Success, Average Reaction Time, Average Lock Time, Gaze Stability, Hull Remaining, Time.
+- Stat cards: Accuracy, Hits, Misses, Lock Success, Average Reaction Time, Average Lock Time, Aim Stability, Hull Remaining, Time.
 - Performance radar or bar chart comparing this run to the player's average.
 - XP bar filling, credits earned, new unlocks shown.
 - Buttons: Retry, Next Mission (if any), View Leaderboard, Back to Missions.
@@ -318,70 +318,48 @@ Overlay with: Resume, Restart, Settings (quick controls), Recalibrate (goes to c
 
 ---
 
-## 6. Eye Tracking and Gaze System (Browser)
+## 6. Head Tracking and Aim System (Browser)
 
 This is the differentiator. It must be reliable, private and fast.
 
 ### 6.1 Technology choice
 
-- **MediaPipe Face Landmarker** (browser, WASM/GPU) for face and eye landmarks, face presence and head pose.
-- **Custom gaze estimation** on top of MediaPipe, using the iris/pupil landmarks relative to the eye corners — a browser port of the existing pupil-relative approach.
-- **Custom calibration:** keep the **degree-2 polynomial regression** idea. Calibration samples (eye features → screen point) train two small regression models (X and Y) in JavaScript. Use ridge regularisation (small penalty) for stability with little data. Save the model as JSON in `localStorage` per device and per screen size.
-- **Optional later:** keep the dlib/OpenCV Python pipeline as an offline research tool to compare accuracy. Do not deploy it for play.
-
-Why not MediaPipe gaze directly? MediaPipe gives landmarks, not calibrated screen gaze. It does not know your screen, your seat or your eyes. Our calibration model turns landmarks into screen points for each player.
+- **MediaPipe Face Landmarker** (browser, WASM/GPU) gives face landmarks and head pose.
+- **Head features:** yaw and pitch come from the nose tip offset relative to the eye midpoint, divided by the eye span. Roll, shift (nose position in the frame) and depth (eye span change) are also read.
+- **Head model:** one alignment step saves the center pose. Any head movement (turn, nod, tilt, shift, lean) moves the aim. The model is saved as JSON in `localStorage` per device and per screen size (`lib/gaze/headModel.ts`, `lib/gaze/storage.ts`).
+- **Legacy Python:** the dlib prototype in `legacy-python/` uses the same head-aim model. It is not used for browser play.
 
 ### 6.2 Processing pipeline
 
 ```
 getUserMedia (640x480, 30 fps)
   → video frame to MediaPipe Face Landmarker
-  → face present? head pose ok? eyes open? lighting ok?
-  → eye feature vector (iris position relative to eye box, both eyes fused)
-  → confidence score (0..1) from face size, pose, blink, frame quality
+  → face present? head pose in range? 
+  → head feature vector (yaw, pitch, posX, posY, roll, span)
+  → confidence score (0..1) from face size, pose and span
   → if confidence < threshold: drop frame
   → smoothing filter (One Euro filter, adjustable strength)
-  → polynomial model inference → screen coordinate (x, y)
+  → head model: center pose + gain → screen coordinate (x, y)
   → map to game canvas coordinate
-  → gaze event to Phaser scene (about 30 updates per second)
+  → aim event to Phaser scene (about 30 updates per second)
 ```
 
-### 6.3 Gaze stabilisation
+### 6.3 Aim stabilisation
 
 - **One Euro filter** for low latency with low jitter. One strength slider in settings (Low / Medium / High) maps to filter parameters.
 - **Outlier rejection:** drop points that jump more than a set distance from the last stable point in a single frame.
 - **Confidence gating:** frames with low confidence do not move the reticle; they fade it toward red and start the "tracking lost" timer.
-- **Calibration-based adaptive sensitivity:** if calibration quality is good, use full range; if fair or poor, slightly reduce gain near edges and show a hint to recalibrate.
 
 ### 6.4 Calibration flow
 
 1. Camera permission screen. Explain why the camera is needed and that video stays local.
-2. Face check: "Sit about 60 cm from the screen. Keep your head still. Look at the camera." Show a live confidence meter and a small face preview (mirrored, small, hideable).
-3. 9-point calibration: points at 10/50/90% of the screen. At each point: a short countdown (1.5 s), then collect 45–60 samples, show a filling ring, then move to the next point.
-4. Fit the polynomial models. Compute quality:
-   - mean error in pixels (cross-validation),
-   - max error,
-   - sample coverage,
-   - jitter.
-   Grade: Good (< 60 px), Fair (60–120 px), Poor (> 120 px) on a 1920 px wide screen. Scale limits by screen width.
-5. Quality report with a small heatmap of calibration errors and a Retry button.
-6. Aim test: 3 moving dots, confirm the reticle follows them.
+2. Head outline: sit about 60 cm from the screen. Keep your head level and look at the screen. A live preview shows the outline guide and the alignment hints.
+3. Hold still inside the outline for 1.5 s. The tracker averages the samples and saves the center pose.
+4. Aim test: 3 moving dots, confirm the reticle follows the head.
 
-### 6.5 Blink detection and optional blink actions
+### 6.5 Tracking confidence indicator
 
-- Blink is detected from eye aspect ratio (landmark distance) falling below a threshold for 150–400 ms.
-- Blink action is **off by default**. Options: Fire, Lock boost (start auto-fire only while locked), Pause. Long blinks (> 600 ms) do not trigger actions to avoid accidents.
-- Blinks also automatically pause tracking updates for their duration so a blink never causes a lock loss.
-
-### 6.6 Head movement compensation
-
-- Use MediaPipe head pose (yaw/pitch/roll). Small head movements are compensated by shifting the gaze point.
-- Large head movements pause tracking with the "tracking lost" state.
-- Optional "head aim assist" is off by default and only adjusts edges slightly.
-
-### 6.7 Tracking confidence indicator
-
-A small chip in the HUD (camera icon + bar) always shows the current confidence: green (tracking well), yellow (weak, move closer or fix light), red (lost). Hovering or pausing shows a message: "Face not found", "Too dark", "Eyes closed", "Head turned". These messages give clear actions.
+A small chip in the HUD always shows the current confidence: green (tracking well), yellow (weak, move closer or fix light), red (lost). Pausing shows a message: "Face not found", "Move closer to the camera", "Keep your head level", "Head turned too far". These messages give clear actions.
 
 ### 6.8 Privacy
 
@@ -392,8 +370,8 @@ A small chip in the HUD (camera icon + bar) always shows the current confidence:
 
 ### 6.9 Performance targets
 
-- Gaze updates: at least 25 per second on a mid-range laptop.
-- Game loop: 60 fps, with gaze inference on a worker or in a separate loop so it never blocks rendering; if the device is slow, reduce webcam resolution to 320×240 first.
+- Aim updates: at least 25 per second on a mid-range laptop.
+- Game loop: 60 fps, with aim inference on a worker or in a separate loop so it never blocks rendering; if the device is slow, reduce webcam resolution to 320×240 first.
 - Cold start to interactive landing page: under 2.5 s on a normal connection.
 
 ---
@@ -415,7 +393,7 @@ Per run telemetry (from the gaze system and game events):
 - Lock attempts, locks completed, lock breaks → lock success rate.
 - Average reaction time: time from target appearing to gaze entering its acquisition zone.
 - Average lock time: time from entering acquisition zone to a full lock.
-- Gaze stability score: standard deviation of gaze while locked, and percentage of frames rejected as unreliable.
+- Aim stability score: standard deviation of the aim point while locked, and percentage of frames rejected as unreliable.
 - Tracking uptime: percentage of play time with a valid gaze.
 - Per-enemy-type hit/miss breakdown.
 
@@ -458,12 +436,12 @@ Per-player aggregates (saved to profile):
 
 | Action | Desktop | Mobile |
 | --- | --- | --- |
-| Aim | Eye tracking (primary) or mouse (fallback) | Touch drag or gyroscope or eye tracking in supported browsers |
-| Fire | Space, left click, or optional blink | Tap fire button |
+| Aim | Head tracking (primary) or mouse (fallback) | Touch drag or mouse fallback |
+| Fire | Head tracking fires on lock. Mouse aim: Space or left click | Tap fire button |
 | Pause | Esc or P | Pause button |
 | Recalibrate | R (quick) | Menu button |
 
-Settings allow: choose aim source (Gaze / Mouse / Touch / Gyro), auto-fire on/off (for accessibility, with lock still required), blink action, smoothing, sensitivity, invert gyro, HUD size, colour-blind HUD palette.
+Settings allow: choose aim source (Head tracking / Mouse), auto-fire on/off, smoothing, quality, HUD size, colour-blind HUD palette.
 
 ### 9.2 Accessibility
 
@@ -488,8 +466,8 @@ Settings allow: choose aim source (Gaze / Mouse / Touch / Gyro), auto-fire on/of
 | Game engine (systems) | Phaser 3 (Canvas renderer for HUD and input) | Scene flow, missions, enemy logic, weapons, scoring, HUD |
 | 3D rendering | Three.js (WebGL) | Cockpit, aircraft, terrain, lighting, 3D effects |
 | Engine bridge | Shared game state + event bus (`lib/engine/`) | One state and one update loop between Three.js and Phaser |
-| Eye tracking | MediaPipe Face Landmarker (Tasks Vision) in browser | Reliable face/eye landmarks, GPU speed |
-| Gaze maths | Custom TypeScript module | Keeps our polynomial calibration work |
+| Head tracking | MediaPipe Face Landmarker (Tasks Vision) in browser | Reliable face landmarks, GPU speed |
+| Aim maths | Custom TypeScript head model (`lib/gaze/headModel.ts`) | One center pose, any head movement moves the aim |
 | State | Zustand for UI/game settings; engine state (`GameState`) inside game | Light, simple |
 | Backend | FastAPI (Python) | Team already uses Python, simple API |
 | Database | PostgreSQL (via Supabase) | Reliable, easy auth and hosting |
@@ -505,7 +483,7 @@ Browser (Next.js)
   ├─ Site pages (landing, dashboard, hangar, missions, settings...)
   │    └─ Three.js scenes (hero, hangar preview)
   ├─ /play route
-  │    ├─ GazeTracker module (camera → MediaPipe → filter → model → gaze point)
+  │    ├─ GazeTracker module (camera → MediaPipe → head features → filter → head model → aim point)
   │    └─ PilotSight Game Engine
   │         ├─ Phaser 3: scene flow, missions, enemy logic, weapons, scoring, HUD, input
   │         ├─ Shared state + events (lib/engine/)
@@ -516,7 +494,7 @@ Browser (Next.js)
 
 ### 10.3 Frontend module boundaries
 
-- `lib/gaze/`: camera, faceLandmarker wrapper, feature extractor, calibration, regression, oneEuroFilter, blinkDetector, confidence, types.
+- `lib/gaze/`: face landmarker wrapper, tracker loop, head feature extractor, head model, storage, One Euro filter, runtime.
 - `lib/engine/`: shared `GameState` and event types, the `GameEngine` bridge, target screen-projection helpers, `RunRecorder` interface. No rendering code.
 - `lib/game/`: Phaser config (Canvas renderer, transparent), scenes (Boot, Briefing, Play, Pause overlay is DOM, Results), systems (MissionSystem, SpawnDirector, EnemyAI, WeaponSystem, LockSystem, ScoreSystem, HudScene, RadarSystem, AudioManager), input bindings. Writes to `GameState`.
 - `lib/three/`: Three.js renderer, scene manager, camera rig, models and materials, environment builders (Dawn, Night, Storm, Desert Canyon, Orbital Dusk), light and weather, effects, target highlight, `ThreeView.render(state, delta)`. Reads `GameState`. Also used alone for the landing hero and hangar preview.
@@ -597,10 +575,9 @@ The existing Python files move to `legacy-python/` so the CV research is not los
 
 | Existing | New home |
 | --- | --- |
-| `calibration.py` 9-point flow + sampling | Browser calibration page with the same point layout and sampling logic |
-| `find_pupil_center` + relative pupil position | Browser feature extraction (MediaPipe iris/landmarks) + optional comparison test |
-| Polynomial regression training (`train_gaze_model`) | TypeScript regression trainer in `lib/gaze/regression.ts`, saved as JSON |
-| `gaze_model_x/y.pkl` | Not needed for web. Kept in legacy for comparison |
+| `calibration.py` head outline + 1.5 s hold | Browser calibration page with the same head outline guide |
+| Head features (nose vs eye midpoint, eye span) | Browser feature extraction in `lib/gaze/features.ts` (MediaPipe landmarks) |
+| `head_model.pkl` center pose | TypeScript head model in `lib/gaze/headModel.ts`, saved as JSON in `localStorage` |
 | `app/real.py`, `app/try.py` | Rebuilt as engine scenes: Phaser controls flow (Boot, Briefing, Play, Results), Three.js draws the 3D world |
 | Pygame drawing (HUD, reticle, particles) | HUD, reticle and radar in Phaser 3 (`HudScene`, vector graphics). Particles, tracers, explosions and world rendering in Three.js |
 | Pygame mixer sounds | Web Audio API + `public/assets/audio` |
@@ -631,13 +608,13 @@ Phases are ordered so each one produces something usable.
 - Typography, glass panels, motion and reduced-motion support.
 - Goal: the site already looks like a finished, premium product with mock data.
 
-### Phase 2 — Eye tracking in the browser
+### Phase 2 — Head tracking in the browser
 - Camera permission page and MediaPipe loading with progress.
-- Face check screen with confidence meter.
-- 9-point calibration and quality report.
-- TypeScript regression model and One Euro filter.
+- Head outline guide with confidence meter.
+- One-step center-pose calibration.
+- TypeScript head model and One Euro filter.
 - Aim test page.
-- Goal: reticle follows eyes smoothly at 25+ updates per second on a normal laptop.
+- Goal: reticle follows head movement smoothly at 25+ updates per second on a normal laptop.
 
 ### Phase 3 — Core gameplay (Dogfight first)
 - Three.js 3D scene: cockpit, player aircraft, terrain, sky, lighting and effects.
@@ -652,7 +629,7 @@ Phases are ordered so each one produces something usable.
 ### Phase 4 — Modes
 - Survival with waves and difficulty curve.
 - Boss battle with weak points and phases.
-- Gaze Training with detailed report.
+- Head Training with detailed report.
 - Campaign with 6 missions, briefings and star ratings.
 - Heavy, Interceptor and Jammer enemies.
 - Environment themes and hazards.
@@ -693,12 +670,12 @@ Phases are ordered so each one produces something usable.
 
 ## 12. Testing and Quality
 
-- **Unit tests (Vitest):** regression model math, filter math, lock state machine, scoring, server validation.
+- **Unit tests (Vitest):** filter math, lock state machine, scoring, server validation.
 - **Component tests:** key UI components and calibration flow steps with mocked camera.
-- **Gaze simulation harness:** a fake gaze provider (mouse-driven or scripted points) that drives the game with no webcam. This makes gameplay and lock logic testable in CI and lets anyone try the game without a camera.
+- **Aim simulation harness:** a fake aim provider (mouse-driven or scripted points) that drives the game with no webcam. This makes gameplay and lock logic testable in CI and lets anyone try the game without a camera.
 - **Engine checks:** headless test of the engine state with fake input; smoke test that `/play` creates one WebGL context only; FPS check on a low-end laptop.
 - **Manual test checklist:** lighting conditions, glasses, different screen sizes, laptop and desktop webcams, Chrome/Edge/Firefox/Safari.
-- **Performance budget:** 60 fps in game, gaze updates 25+ per second, landing page LCP under 2.5 s.
+- **Performance budget:** 60 fps in game, aim updates 25+ per second, landing page LCP under 2.5 s.
 - **Playtesting plan:** 10 first-time players. Measure time to first lock and time to first kill. Target: first lock under 2 minutes from opening the site.
 
 ---
@@ -707,11 +684,11 @@ Phases are ordered so each one produces something usable.
 
 | Risk | Mitigation |
 | --- | --- |
-| Gaze accuracy is too low on some webcams/lighting | Confidence gating, clear fix hints, quality report, mouse fallback, adaptive sensitivity. Allow larger acquisition radius on low-quality calibration. |
+| Head tracking is too noisy on some webcams/lighting | Confidence gating, clear fix hints, smoothing settings, mouse fallback, wider acquisition radius and faster lock for head aim. |
 | Browser performance drops with MediaPipe + Three.js + Phaser together | Run inference at lower resolution, throttle inference to 24–30 Hz, use a worker, quality setting to reduce particles, shadows and render resolution. |
-| Calibration takes too long on first visit | Keep 9 points but shorten countdown; let players proceed with "Fair" quality; save calibration per device; quick 5-point recalibration option later. |
+| Calibration is hard on first visit | One head outline with a 1.5 s hold; clear fix hints; save calibration per device. |
 | Low-light or backlight conditions | Face check screen explains lighting; confidence messages give specific fixes; brightness hint overlay on camera check. |
-| Motion sickness from camera turning with gaze | Small camera response, on/off toggle, reduced motion mode. |
+| Motion sickness from camera turning with head aim | Small camera response, on/off toggle, reduced motion mode. |
 | Cheating on leaderboards | Server-side validation, run session tokens, score caps. |
 | Phaser + React state mismatch | Keep game state in the engine layer; use a thin bridge (events) to React for menus and results only. |
 | Three.js and Phaser clash over canvases, input or the loop | Clear ownership: Three.js draws the 3D view, Phaser runs systems and HUD on a transparent Canvas canvas, one loop owned by Phaser, no cross imports, one WebGL context, cleanup on exit, 2D fallback if WebGL is missing. |
@@ -722,13 +699,13 @@ Phases are ordered so each one produces something usable.
 ## 14. Definition of Done for the First Playable Release (Phases 1–4)
 
 - Landing page with hero and Play Now works on desktop and mobile. The Three.js hero runs and falls back to 2D when WebGL is missing or slow.
-- Player can grant camera, calibrate in under 45 seconds, see quality report, and pass the aim test.
-- Dogfight, Survival, Boss, Gaze Training and Campaign (6 missions) are playable.
-- Lock system works: acquiring, locked, lost, retention, per-enemy lock time, manual fire.
+- Player can grant camera, align the head in a few seconds, and pass the aim test.
+- Dogfight, Survival, Boss, Head Training and Campaign (6 missions) are playable.
+- Lock system works: acquiring, locked, lost, retention, per-enemy lock time, head aim fires on lock, mouse aim fires with Space or click.
 - HUD includes reticle, lock ring, radar, hull, weapon heat, objective, confidence.
 - Pause menu, game over and results screen with full stats.
 - Progress for the session is saved locally (guest). No account needed to play.
-- The game runs at 60 fps on a normal laptop and 25+ gaze updates per second.
+- The game runs at 60 fps on a normal laptop and 25+ aim updates per second.
 - Three.js renders the 3D world and Phaser runs systems and HUD with one WebGL context and a working 2D fallback.
 - A simulated-gaze mode exists for testing and for players without a camera (mouse fallback).
 - Looks like a cockpit: dark cockpit visual style, motion, particles, sound effects.

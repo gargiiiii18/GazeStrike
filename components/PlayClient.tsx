@@ -214,7 +214,7 @@ env: envId as EnvId | undefined,
         if (audioRef.current === audio && useStore.getState().settings.sound) audio.startMusic();
       });
 
-      // ---- gaze aim: start the camera in parallel with Phaser boot
+      // ---- head aim: start the camera in parallel with Phaser boot
       if (choice === "gaze") {
         const model = loadCalibration();
         const video = videoRef.current;
@@ -226,7 +226,7 @@ env: envId as EnvId | undefined,
             .catch((err) => {
               console.warn("PilotSight: gaze start failed, switching to mouse aim.", err);
               aimRef.current = "mouse";
-              setToast("Camera or gaze model failed to start. Switched to mouse aim.");
+              setToast("Camera or head model failed to start. Switched to mouse aim.");
               if (engineRef.current) engineRef.current.setAim(window.innerWidth / 2, window.innerHeight / 2, true, 1, "", "mouse");
             });
         } else {
@@ -285,7 +285,7 @@ env: envId as EnvId | undefined,
         return;
       }
 
-      // ---- feed gaze aim to the engine each frame (input only, not rendering)
+      // ---- feed head aim to the engine each frame (input only, not rendering)
       const feed = () => {
         feedRaf.current = requestAnimationFrame(feed);
         const g = gazeRef.current;
@@ -471,7 +471,7 @@ env: envId as EnvId | undefined,
                 style={aimChoice === "mouse" ? { borderColor: "var(--cyan)", boxShadow: "0 0 20px rgba(34,230,255,0.2)" } : undefined}
                 onClick={() => setAimChoice("mouse")}
               >
-                <strong>Mouse aim · simulated gaze</strong>
+                <strong>Mouse aim</strong>
                 <span>Move the pointer to aim. Same lock system, no camera needed.</span>
               </button>
             </div>

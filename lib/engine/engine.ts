@@ -957,7 +957,7 @@ export class GameEngine {
       return notes.join(" ");
     }
     if (r.shots === 0) {
-      notes.push("You did not fire. Wait for TARGET LOCKED, then press Space or click.");
+      notes.push("You did not fire. Wait for TARGET LOCKED, then press Space or click. Head tracking fires on lock.");
     } else if (r.accuracy < 50) {
       notes.push("Many shots went out before the lock ring was full. Fire only when the ring turns cyan.");
     }
@@ -971,7 +971,7 @@ export class GameEngine {
       notes.push("Targets waited long for your aim. Start your scan from the center of the screen.");
     }
     if (r.outcome !== "victory") {
-      notes.push("Short warm-up in Gaze Training helps before the next run.");
+      notes.push("Short warm-up in Head Training helps before the next run.");
     }
     if (notes.length === 0) notes.push("Strong sortie. Your lock timing and accuracy were both solid.");
     return notes.slice(0, 2).join(" ");

@@ -304,11 +304,11 @@ export const MODES: ModeDef[] = [
   },
   {
     id: "training",
-    name: "Gaze Training",
+    name: "Head Training",
     tagline: "Calm drill",
-    description: "Hold your gaze on 12 targets. Measures reaction time, error and stability. No damage.",
+    description: "Hold your head on 12 targets. Measures reaction time, error and stability. No damage.",
     env: "dawn",
-    objective: "Hold gaze on 12 targets",
+    objective: "Hold your head on 12 targets",
   },
   {
     id: "campaign",
@@ -326,7 +326,7 @@ export const CAMPAIGN: MissionDef[] = [
     index: 0,
     name: "Warm-up Flight",
     brief:
-      "Incoming scouts on a dawn patrol. This is your first real stick time. Keep your eyes calm and let the lock ring fill.",
+      "Incoming scouts on a dawn patrol. This is your first real stick time. Keep your head steady and let the lock ring fill.",
     objective: "Destroy 5 scouts",
     threat: "LOW",
     env: "dawn",
@@ -360,7 +360,7 @@ export const CAMPAIGN: MissionDef[] = [
     index: 2,
     name: "Storm Run",
     brief:
-      "A storm front hides a strike group. Visibility is low, so trust the brackets and keep your gaze steady.",
+      "A storm front hides a strike group. Visibility is low, so trust the brackets and keep your head steady.",
     objective: "Destroy 6 enemies in the storm",
     threat: "MEDIUM",
     env: "storm",
@@ -465,7 +465,7 @@ export const MODE_SETUP: Record<
     env: "dawn",
     timeLimit: 0,
     targetKills: 12,
-    objective: "Hold gaze on 12 targets",
+    objective: "Hold your head on 12 targets",
     spawnTypes: [],
     spawnInterval: 0,
     maxAlive: 0,

@@ -1,7 +1,7 @@
 """Head tracking calibration and test window.
 
 Place your head inside the outline. Hold still for a moment. The tracker
-saves a center pose and then aims with head movement. No 9-point dot routine.
+saves a center pose and then aims with head movement.
 """
 
 import time
@@ -147,7 +147,7 @@ def load_model():
         data = None
     if (not isinstance(data, dict) or data.get("kind") != MODEL_KIND
             or data.get("version") != MODEL_VERSION):
-        print("Old eye-tracker model found. Ignore it. Align your head to make a new one.")
+        print("Old model found. Ignore it. Align your head to make a new one.")
         return None
     return data
 

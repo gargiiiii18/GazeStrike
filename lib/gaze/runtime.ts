@@ -65,7 +65,7 @@ export class GazeAim {
     const vw = typeof window !== "undefined" ? window.innerWidth : this.model.screenW;
     const vh = typeof window !== "undefined" ? window.innerHeight : this.model.screenH;
 
-    if (!sample.ok || !sample.faceFeatures || sample.blink) {
+    if (!sample.ok || !sample.faceFeatures) {
       this.reading = {
         ...this.reading,
         valid: false,

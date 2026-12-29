@@ -11,7 +11,6 @@ export interface GazeSample {
   reason: string;
   features: number[] | null;
   faceFeatures: FaceFeatures | null;
-  blink: boolean;
   timestamp: number;
   fps: number;
 }
@@ -117,7 +116,6 @@ export class GazeTracker {
           reason: "Face not found",
           features: null,
           faceFeatures: null,
-          blink: false,
           timestamp: ts,
           fps: this.fps,
         };
@@ -131,7 +129,6 @@ export class GazeTracker {
             reason: "Hold still — face not clear",
             features: null,
             faceFeatures: null,
-            blink: false,
             timestamp: ts,
             fps: this.fps,
           };
@@ -144,7 +141,6 @@ export class GazeTracker {
             reason: q.reason,
             features: ff.features,
             faceFeatures: ff,
-            blink: q.blink,
             timestamp: ts,
             fps: this.fps,
           };
@@ -158,7 +154,6 @@ export class GazeTracker {
         reason: err instanceof Error ? err.message : "Tracking error",
         features: null,
         faceFeatures: null,
-        blink: false,
         timestamp: ts,
         fps: this.fps,
       };

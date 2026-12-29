@@ -16,11 +16,11 @@ export function initialLock(): LockData {
 
 /**
  * Pure lock state machine.
- * - ACQUIRING: gaze is inside the candidate's acquisition radius, ring fills.
+ * - ACQUIRING: the aim point is inside the candidate's acquisition radius, ring fills.
  * - LOCKED: ring is full. Firing is allowed only in this state.
  * - Grace (250 ms): a small slip pauses progress while acquiring.
  * - Retention (default 300 ms): a short slip after a lock keeps the lock alive.
- * - LOST: the gaze input is not valid (face lost, blink, low confidence).
+ * - LOST: the aim input is not valid (face lost, head out of range, low confidence).
  */
 export function stepLock(
   prev: LockData,
@@ -59,7 +59,7 @@ export function stepLock(
 
   const cur = live.find((t) => t.id === lock.candidateId) ?? null;
 
-  // 1. Gaze is on the current candidate.
+  // 1. Aim is on the current candidate.
   if (cur && inRange(cur, 2)) {
     lock.grace = 0;
     if (lock.progress >= 1) {
@@ -78,7 +78,7 @@ export function stepLock(
     return lock;
   }
 
-  // 2. Another target is under the gaze: switch to the nearest one and reset progress.
+  // 2. Another target is under the aim point: switch to the nearest one and reset progress.
   const near =
     live
       .filter((t) => inRange(t))
@@ -110,7 +110,7 @@ export function stepLock(
     return lock;
   }
 
-  // 4. Candidate exists but the gaze is off it.
+  // 4. Candidate exists but the aim point is off it.
   if (lock.progress >= 1) {
     // Locked target: lock retention window.
     lock.retention -= dt;

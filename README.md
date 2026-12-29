@@ -1,126 +1,99 @@
-# 🧑‍✈️ PilotSight – Eye Gaze Tracking & Shooting Simulator
+# PilotSight — Head-Tracked Aerial Combat
 
-Welcome to **PilotSight**, an interactive simulator that leverages **eye gaze tracking** to aim and shoot virtual targets in real-time. This project combines **computer vision**, **machine learning**, and **game simulation** to create a dynamic, hands-free gaming experience.
+PilotSight is a browser dogfighting game. You aim with your head. A webcam and MediaPipe read your head in the browser, and a saved center pose turns head movement into aim. Video stays on your device.
 
+The repo also holds `legacy-python/`, the old Python prototype. It uses the same head-aim model now.
 
----
+## Browser game (Next.js)
 
-## ✨ Highlights
+### Highlights
 
-- **Real-Time Eye Tracking:** Uses `dlib` and facial landmark models to track gaze.  
-- **Machine Learning Integration:** Polynomial regression models (`gaze_model_x.pkl` & `gaze_model_y.pkl`) predict screen coordinates based on gaze.  
-- **Interactive Shooting Simulator:**  
-  - Crosshair follows your gaze.  
-  - Targets move randomly at high speed.  
-  - Targets explode into particles when hit.  
-  - Continuous spawning keeps the gameplay fast-paced.  
-- **Sound Effects:** Shooting sounds enhance the experience.  
-- **Data Logging:** All events (shots, hits, gaze coordinates) are saved in `gaze_sim_log.csv`.  
-- **Customizable HUD:** Score, hits, shots, and tracker status displayed in real-time.
+- **Head tracking:** MediaPipe Face Landmarker reads head landmarks in the browser. Any head move (turn, nod, tilt, shift, lean) moves the aim.
+- **One-step calibration:** Put your head in the outline and hold still for 1.5 s. PilotSight saves your center pose in `localStorage`. No dot routine.
+- **Aim and fire:** Hold your head on a target until the lock ring closes. Head tracking fires on lock. Mouse aim is the fallback and fires with Space or click.
+- **3D view:** Three.js renders the 3D world. Phaser runs the game systems and draws the HUD.
+- **Privacy:** No frames, images or recordings leave the browser.
 
----
+### Run
 
-```markdown
-
-## 📁 Project Structure
-
-PilotSight/
-- app/
-  - calibration.py          # Script for gaze calibration
-  - gaze_sim_log.csv          # Logs all gaze and shooting events
-  - real.py                   # Main simulator script
-- images/
-  - person3.png             # Sample target image
-  - person5.png             # Sample target image
-- models/
-  - gaze_model_x.pkl        # Polynomial regression model for X-axis
-  - gaze_model_y.pkl        # Polynomial regression model for Y-axis
-  - shape_predictor_68_face_landmarks.dat  # Facial landmark predictor
-- sound/
-  - machine-gun-01.wav      # Sound effect for shooting
-
-
+```bash
+npm install
+npm run dev
 ```
 
----
+Open http://127.0.0.1:3000.
 
-## 🚀 Getting Started
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/Abhishek3102/Pilot-Sight.git
-
-````
-
-2. Install dependencies:
+Other checks:
 
 ```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+### Structure
+
+```
+app/                  Next.js pages (/, /play, /calibration, /tutorial, /settings, ...)
+components/           Shared React components
+lib/gaze/             Camera, MediaPipe face tracking, head features, head model, filter
+lib/engine/           Game state, lock system, enemy AI, scoring
+lib/three/            Three.js 3D view
+lib/game/             Phaser scenes and audio
+legacy-python/        Python prototype (head tracking, Pygame shooting test)
+tests/                Lock state machine tests
+```
+
+### Calibration file
+
+`lib/gaze/headModel.ts` defines the model (`version: 3`, `type: "head3d"`). `lib/gaze/storage.ts` saves it under the `pilotsight-calibration-v1` key. Old calibration data is ignored. Run calibration again after an update.
+
+## Python prototype (`legacy-python/`)
+
+### Install
+
+```bash
+cd legacy-python
 pip install -r requirements.txt
 ```
 
-3. Ensure a **working webcam** is connected for gaze tracking.
+### Head alignment
 
----
+```bash
+cd app
+python calibration.py
+```
 
-### Usage
+Put your head inside the outline. Hold still for 1.5 s. The script saves `models/head_model.pkl` with your center pose.
 
-1. **Calibration (Optional but Recommended)**
+Keys: `c` realign, `[` `]` horizontal gain, `-` `=` vertical gain, `q` quit.
 
-   ```bash
-   python app/calibration.py
-   ```
+### Shooting test
 
-2. **Run the Simulator**
+```bash
+python real.py      # head aim shooting test
+python try.py       # 60 second timed version
+```
 
-   ```bash
-   python real.py
-   ```
+Goal to aim: move your head. Auto-fire triggers when the aim point is on a target.
 
-* **Controls:**
+### Structure
 
-  * `Q` – Quit simulator
-  * `P` – Pause/Resume
-  * `R` – Reset score & targets
-  * `S` – Capture screenshot
-  * `F` – Trigger recalibration
+```
+legacy-python/
+  app/
+    calibration.py                    # Head-outline alignment
+    real.py                           # Main shooting test
+    try.py                            # 60 second timed test
+    gaze_sim_log.csv                  # Event log
+  images/                             # Target images
+  models/
+    head_model.pkl                    # Saved center pose (created by calibration.py)
+    shape_predictor_68_face_landmarks.dat
+  sound/                              # Sound effects
+```
 
-* **Gameplay:**
-  Look at the targets to aim. Auto-fire triggers when your gaze hovers over a target. Exploding targets spawn new ones continuously.
-
-  # Snaps
-  ![4be9e07d8c5e453f87d01a1bcece36bc 1](https://github.com/user-attachments/assets/ee95179d-d82e-471c-9545-1134c95cb6f7)
-
-
----
-
-## 🧠 Who Can Benefit
-
-* **Gamers:** Explore hands-free, gaze-controlled gameplay.
-* **Researchers in HCI:** Study gaze-based interaction and attention.
-* **Assistive Tech Developers:** Experiment with eye-controlled interfaces for accessibility.
-* **Trainees & Professionals:** Improve reaction time and targeting precision.
-
----
-
-## ⚡ Future Enhancements
-
-* Adaptive difficulty with faster or smarter targets.
-* Customizable target shapes, animations, and sound effects.
-* Multiplayer gaze-based competitions.
-* Machine learning models that improve with continued usage.
-
----
-
-## 💬 Contact
+## Contact
 
 **Developer:** Abhishek Pandey
 **Email:** [Mail](mailto:betterpandey@gmail.com)
-
----
-
-Thank you for exploring **PilotSight**! Eye-tracking has never been this interactive. 🎯
-
-
-

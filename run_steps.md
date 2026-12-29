@@ -26,7 +26,7 @@ npm test            # vitest run
 npm run build       # next build
 ```
 
-All three should pass. Tests cover the lock state machine and gaze regression.
+All three should pass. Tests cover the lock state machine.
 
 ## 4. Run the dev server
 
@@ -43,7 +43,7 @@ Opens http://127.0.0.1:3000. Use 127.0.0.1 (not 0.0.0.0).
 | `/` | Landing, hero scene, mode cards, how-it-works. |
 | `/play` | Preflight overlay: Launch / Calibrate / Missions, aim choice (gaze if calibrated else mouse). |
 | `/play?mode=dogfight` | Game runs, HUD, aim, lock, fire. |
-| `/calibration` | Camera preview, face check, 9-point calibration, quality report, aim test, save. |
+| `/calibration` | Camera preview, head-outline alignment (hold 1.5 s), aim test, save. |
 | `/missions` | Mode cards + 6 campaign missions with unlock state. |
 | `/dashboard` | Rank, XP, credits, mode bests, recent runs. |
 | `/hangar` | 4 aircraft, unlock by XP, equip. |
@@ -65,9 +65,9 @@ Opens http://127.0.0.1:3000. Use 127.0.0.1 (not 0.0.0.0).
 
 ## 7. Head tracking checks (needs camera)
 
-- Calibrate: enable camera, face check shows confidence, run 9 points, quality grade.
+- Calibrate: enable camera, put your head in the outline, hold still for 1.5 s, run the aim test.
 - After calibration, `/play` offers head aim; aim test follows moving dots.
-- In game, reticle follows head movement; lock works; aim chip shows source.
+- In game, reticle follows head movement; lock completes and fires on its own; aim chip shows source.
 
 ## 8. 2D fallback
 
