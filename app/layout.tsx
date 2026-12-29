@@ -3,7 +3,7 @@ import "./globals.css";
 import { Chrome } from "@/components/Chrome";
 
 export const metadata: Metadata = {
-  title: "PilotSight — Head-Controlled Aerial Combat",
+  title: "GazeStrike — Head-Controlled Aerial Combat",
   description:
     "A browser game about aerial combat that your head controls. Calibrate in seconds, lock targets with steady head aim, and fire. All webcam processing stays on your device.",
 };

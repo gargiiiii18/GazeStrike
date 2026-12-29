@@ -292,7 +292,7 @@ export default function CalibrationPage() {
             <h1 style={{ fontSize: "clamp(28px, 4.4vw, 44px)", marginBottom: 12 }}>Place your head in the outline once.</h1>
             <p className="muted" style={{ marginBottom: 14 }}>
               There is no dot routine. Put your head inside the outline in the camera preview and hold still for 1.5 seconds.
-              PilotSight saves your center pose. After that, any head movement moves the aim.
+              GazeStrike saves your center pose. After that, any head movement moves the aim.
             </p>
             <ul className="muted" style={{ paddingLeft: 18, marginBottom: 16 }}>
               <li>Move your head to aim: turn, nod, tilt, shift or lean a little.</li>

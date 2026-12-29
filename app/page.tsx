@@ -16,7 +16,7 @@ const STEPS = [
   {
     n: "01",
     title: "Calibrate",
-    text: "Put your head inside the outline for 1.5 seconds. PilotSight saves your center pose. It stays on your device.",
+    text: "Put your head inside the outline for 1.5 seconds. GazeStrike saves your center pose. It stays on your device.",
   },
   {
     n: "02",
@@ -55,7 +55,7 @@ export default function LandingPage() {
             Your head <span>is the weapon.</span>
           </h1>
           <p className="lead">
-            PilotSight is a browser dogfighting game. Point your head at an enemy until the lock ring closes, then fire. Calibrate in under a
+            GazeStrike is a browser dogfighting game. Point your head at an enemy until the lock ring closes, then fire. Calibrate in under a
             minute and fly in a 3D cockpit. No install. Video stays on your device.
           </p>
           <div className="hero-actions">
@@ -275,7 +275,7 @@ export default function LandingPage() {
         <div className="footer-inner">
           <div className="row">
             <EyeMark size={20} />
-            <span>PILOTSIGHT — head-controlled aerial combat. Phases 1–4 release.</span>
+            <span>GAZESTRIKE — head-controlled aerial combat. Phases 1–4 release.</span>
           </div>
           <div className="row wrap" style={{ gap: 18 }}>
             <Link href="/tutorial">Tutorial</Link>

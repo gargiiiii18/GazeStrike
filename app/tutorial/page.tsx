@@ -9,7 +9,7 @@ export default function TutorialPage() {
       <div className="stack" style={{ gap: 14 }}>
         <div className="panel-flat">
           <div style={{ fontFamily: "var(--font-display)", fontSize: 18, marginBottom: 6 }}>1. Calibrate</div>
-          <p className="muted">Put your head inside the outline in the camera preview and hold still for 1.5 seconds. PilotSight saves your center pose. It stays on your device.</p>
+          <p className="muted">Put your head inside the outline in the camera preview and hold still for 1.5 seconds. GazeStrike saves your center pose. It stays on your device.</p>
         </div>
         <div className="panel-flat">
           <div style={{ fontFamily: "var(--font-display)", fontSize: 18, marginBottom: 6 }}>2. Aim</div>

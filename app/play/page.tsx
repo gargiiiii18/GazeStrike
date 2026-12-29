@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import PlayClient from "@/components/PlayClient";
 
 export const metadata = {
-  title: "PilotSight — Sortie",
+  title: "GazeStrike — Sortie",
 };
 
 export default function PlayPage() {
@@ -12,7 +12,7 @@ export default function PlayPage() {
         <div className="play-root">
           <div className="overlay">
             <div className="overlay-card" style={{ textAlign: "center" }}>
-              <div className="eyebrow">PilotSight</div>
+              <div className="eyebrow">GazeStrike</div>
               <h2>Loading cockpit…</h2>
             </div>
           </div>

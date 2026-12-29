@@ -202,7 +202,7 @@ env: envId as EnvId | undefined,
           view = new FlatView();
         }
       } catch (err) {
-        console.warn("PilotSight: WebGL view failed, using 2D fallback.", err);
+        console.warn("GazeStrike: WebGL view failed, using 2D fallback.", err);
         view = new FlatView();
       }
       viewRef.current = view;
@@ -224,7 +224,7 @@ env: envId as EnvId | undefined,
           gaze
             .start(video)
             .catch((err) => {
-              console.warn("PilotSight: gaze start failed, switching to mouse aim.", err);
+              console.warn("GazeStrike: gaze start failed, switching to mouse aim.", err);
               aimRef.current = "mouse";
               setToast("Camera or head model failed to start. Switched to mouse aim.");
               if (engineRef.current) engineRef.current.setAim(window.innerWidth / 2, window.innerHeight / 2, true, 1, "", "mouse");
@@ -278,7 +278,7 @@ env: envId as EnvId | undefined,
         });
         gameRef.current = game;
       } catch (err) {
-        console.error("PilotSight: Phaser failed to start.", err);
+        console.error("GazeStrike: Phaser failed to start.", err);
         startedRef.current = false;
         setBusy(false);
         setToast("The game engine failed to start. Please reload and try again.");
@@ -610,7 +610,7 @@ env: envId as EnvId | undefined,
       <div className="play-root">
         <div className="overlay">
           <div className="overlay-card" style={{ textAlign: "center" }}>
-            <div className="eyebrow">PilotSight</div>
+            <div className="eyebrow">GazeStrike</div>
             <h2>Loading cockpit…</h2>
           </div>
         </div>

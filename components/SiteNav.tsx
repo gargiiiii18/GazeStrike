@@ -35,9 +35,9 @@ export function SiteNav() {
 
   return (
     <nav className="nav" aria-label="Main navigation">
-      <Link href="/" className="brand" aria-label="PilotSight home">
+      <Link href="/" className="brand" aria-label="GazeStrike home">
         <EyeMark />
-        PILOTSIGHT
+        GAZESTRIKE
       </Link>
       <div className="nav-links">
         {LINKS.map((l) => (
